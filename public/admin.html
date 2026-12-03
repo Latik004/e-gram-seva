@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gram Panchayat Admin Portal | E-Gram Seva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-gov-blue text-white">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="w-9 h-9 rounded bg-white text-gov-blue flex items-center justify-center font-bold">EG</a>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">E-Gram Seva &mdash; Gram Panchayat Admin</h1>
+          <p class="text-xs text-slate-200" id="adminSubtitle">Official Administration Portal</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 text-sm">
+        <a href="/" class="text-slate-200 hover:text-white px-2 py-1">Public Home</a>
+        <button type="button" id="adminLogoutBtn" class="hidden bg-white text-gov-blue px-3.5 py-1.5 rounded font-semibold hover:bg-slate-100">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Login Section (shown when not authenticated as admin) -->
+  <section id="adminLoginSection" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-lg p-6 sm:p-8 max-w-md w-full">
+      <h2 class="text-xl font-bold text-gov-blue mb-1">Gram Panchayat Admin Login</h2>
+      <p class="text-sm text-slate-600 mb-5">Authorized Panchayat Secretary / Officer access only.</p>
+
+      <div id="adminLoginAlert" class="hidden"></div>
+
+      <form id="adminLoginForm" class="space-y-4">
+        <div>
+          <label for="adminIdentifier" class="block text-sm font-semibold text-slate-700 mb-1">Admin Email or Mobile</label>
+          <input type="text" id="adminIdentifier" required placeholder="admin@grampanchayat.gov.in"
+            class="w-full border border-slate-300 rounded px-3 py-2.5 text-sm focus:outline-none focus:border-gov-blue" />
+        </div>
+        <div>
+          <label for="adminPassword" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" id="adminPassword" required placeholder="Enter admin password"
+            class="w-full border border-slate-300 rounded px-3 py-2.5 text-sm focus:outline-none focus:border-gov-blue" />
+        </div>
+        <button type="submit" class="w-full bg-gov-blue text-white py-2.5 rounded text-sm font-semibold hover:opacity-95">
+          Sign In to Admin Dashboard
+        </button>
+        <div class="text-center pt-1">
+          <button type="button" id="fillDemoAdminBtn" class="text-xs text-gov-blue underline hover:text-gov-green">
+            Fill Demo Admin (admin@grampanchayat.gov.in / admin123)
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Admin Dashboard Section -->
+  <main id="adminDashboardSection" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Total Applications</p>
+        <p class="text-2xl font-bold text-gov-blue mt-1" id="adminStatTotal">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Pending Review</p>
+        <p class="text-2xl font-bold text-amber-700 mt-1" id="adminStatPending">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Approved</p>
+        <p class="text-2xl font-bold text-gov-green mt-1" id="adminStatApproved">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Registered Citizens</p>
+        <p class="text-2xl font-bold text-gov-blue mt-1" id="adminStatCitizens">0</p>
+      </div>
+    </section>
+
+    <!-- Admin Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <button type="button" data-admintab="applications" class="admin-tab-btn px-4 py-2 rounded text-sm font-semibold bg-gov-blue text-white">
+        Applications
+      </button>
+      <button type="button" data-admintab="notices" class="admin-tab-btn px-4 py-2 rounded text-sm font-semibold bg-white border border-slate-300 text-slate-700">
+        Publish Notices
+      </button>
+      <button type="button" data-admintab="services" class="admin-tab-btn px-4 py-2 rounded text-sm font-semibold bg-white border border-slate-300 text-slate-700">
+        Manage Services
+      </button>
+      <button type="button" data-admintab="citizens" class="admin-tab-btn px-4 py-2 rounded text-sm font-semibold bg-white border border-slate-300 text-slate-700">
+        Citizen Records
+      </button>
+    </div>
+
+    <!-- Tab 1: Applications Management -->
+    <section id="admintab-applications" class="admin-tab-panel bg-white border border-slate-200 rounded-lg p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-gov-blue">Submitted Applications</h2>
+        <div class="flex flex-wrap gap-2 text-sm">
+          <input type="text" id="adminSearchInput" placeholder="Search ID, name, mobile..."
+            class="border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-gov-blue" />
+          <select id="adminStatusFilter" class="border border-slate-300 rounded px-3 py-1.5 bg-white">
+            <option value="All">All Statuses</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Correction Requested">Correction Requested</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+          <select id="adminServiceFilter" class="border border-slate-300 rounded px-3 py-1.5 bg-white">
+            <option value="All">All Services</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase">
+              <th class="py-3 px-3">App ID</th>
+              <th class="py-3 px-3">Applicant</th>
+              <th class="py-3 px-3">Service</th>
+              <th class="py-3 px-3">Mobile</th>
+              <th class="py-3 px-3">Date</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3">Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminApplicationsBody" class="divide-y divide-slate-200">
+            <tr><td colspan="7" class="py-4 text-center text-slate-500">Loading applications...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 2: Publish Notices -->
+    <section id="admintab-notices" class="admin-tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-5">
+        <h2 class="text-lg font-bold text-gov-blue mb-3">Publish New Notice / Event</h2>
+        <div id="noticeAlert" class="hidden"></div>
+        <form id="publishNoticeForm" class="space-y-3 text-sm">
+          <div>
+            <label for="noticeTitle" class="block font-semibold text-slate-700 mb-1">Title *</label>
+            <input type="text" id="noticeTitle" required class="w-full border border-slate-300 rounded px-3 py-2" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="noticeCategory" class="block font-semibold text-slate-700 mb-1">Category *</label>
+              <select id="noticeCategory" required class="w-full border border-slate-300 rounded px-3 py-2 bg-white">
+                <option value="Notice">Notice</option>
+                <option value="Announcement">Announcement</option>
+                <option value="Event">Event</option>
+              </select>
+            </div>
+            <div>
+              <label for="noticeEventDate" class="block font-semibold text-slate-700 mb-1">Event / Due Date</label>
+              <input type="date" id="noticeEventDate" class="w-full border border-slate-300 rounded px-3 py-2" />
+            </div>
+          </div>
+          <div>
+            <label for="noticeDescription" class="block font-semibold text-slate-700 mb-1">Description *</label>
+            <textarea id="noticeDescription" rows="3" required class="w-full border border-slate-300 rounded px-3 py-2"></textarea>
+          </div>
+          <div>
+            <label for="noticeAttachment" class="block font-semibold text-slate-700 mb-1">Attachment (Optional, PDF/JPG/PNG)</label>
+            <input type="file" id="noticeAttachment" accept=".pdf,.jpg,.jpeg,.png" class="w-full border border-slate-300 rounded px-3 py-1.5 bg-slate-50" />
+          </div>
+          <button type="submit" class="bg-gov-green text-white px-5 py-2 rounded font-semibold hover:opacity-95">
+            Publish Notice
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-lg p-5">
+        <h2 class="text-lg font-bold text-gov-blue mb-3">Published Notices</h2>
+        <div id="adminNoticesList" class="space-y-3 text-sm">
+          <p class="text-slate-500">Loading notices...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Manage Services -->
+    <section id="admintab-services" class="admin-tab-panel hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-lg p-5">
+        <h2 class="text-lg font-bold text-gov-blue mb-3" id="serviceFormHeading">Add New Government Service</h2>
+        <div id="serviceAlert" class="hidden"></div>
+        <form id="serviceForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <input type="hidden" id="editServiceId" />
+          <div>
+            <label for="svcName" class="block font-semibold text-slate-700 mb-1">Service Name *</label>
+            <input type="text" id="svcName" required placeholder="e.g. Marriage Certificate"
+              class="w-full border border-slate-300 rounded px-3 py-2" />
+          </div>
+          <div>
+            <label for="svcCategory" class="block font-semibold text-slate-700 mb-1">Category *</label>
+            <input type="text" id="svcCategory" required placeholder="e.g. Civil Registration"
+              class="w-full border border-slate-300 rounded px-3 py-2" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="svcDescription" class="block font-semibold text-slate-700 mb-1">Description *</label>
+            <input type="text" id="svcDescription" required class="w-full border border-slate-300 rounded px-3 py-2" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="svcDocs" class="block font-semibold text-slate-700 mb-1">Required Documents *</label>
+            <input type="text" id="svcDocs" required placeholder="e.g. Aadhaar Card, Ration Card"
+              class="w-full border border-slate-300 rounded px-3 py-2" />
+          </div>
+          <div>
+            <label for="svcDays" class="block font-semibold text-slate-700 mb-1">Processing Days</label>
+            <input type="number" id="svcDays" value="7" min="1" class="w-full border border-slate-300 rounded px-3 py-2" />
+          </div>
+          <div>
+            <label for="svcFee" class="block font-semibold text-slate-700 mb-1">Fee (Rs.)</label>
+            <input type="number" id="svcFee" value="0" min="0" class="w-full border border-slate-300 rounded px-3 py-2" />
+          </div>
+          <div class="md:col-span-2 flex gap-2">
+            <button type="submit" class="bg-gov-blue text-white px-5 py-2 rounded font-semibold hover:opacity-95">
+              Save Service
+            </button>
+            <button type="button" id="cancelEditServiceBtn" class="hidden border border-slate-300 px-4 py-2 rounded">
+              Cancel Edit
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-lg p-5 overflow-x-auto">
+        <h3 class="text-base font-bold text-gov-blue mb-3">All Configured Services</h3>
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase">
+              <th class="py-2.5 px-3">Service</th>
+              <th class="py-2.5 px-3">Category</th>
+              <th class="py-2.5 px-3">Days / Fee</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminServicesBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 4: Citizen Records -->
+    <section id="admintab-citizens" class="admin-tab-panel hidden bg-white border border-slate-200 rounded-lg p-5">
+      <h2 class="text-lg font-bold text-gov-blue mb-4">Registered Citizens &amp; Application History</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase">
+              <th class="py-3 px-3">Name</th>
+              <th class="py-3 px-3">Mobile</th>
+              <th class="py-3 px-3">Ward</th>
+              <th class="py-3 px-3">Address</th>
+              <th class="py-3 px-3">Total Apps</th>
+              <th class="py-3 px-3">Approved</th>
+            </tr>
+          </thead>
+          <tbody id="adminCitizensBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Application Review Modal -->
+  <div id="reviewModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-gov-blue">Review Application <span id="revUid"></span></h3>
+          <p class="text-xs text-slate-500" id="revService"></p>
+        </div>
+        <button type="button" id="closeReviewModalBtn" class="border border-slate-300 px-3 py-1 rounded text-sm">Close</button>
+      </div>
+
+      <div id="reviewAlert" class="hidden"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-slate-50 p-4 rounded border border-slate-200">
+        <p><strong>Applicant:</strong> <span id="revName"></span></p>
+        <p><strong>Father/Husband:</strong> <span id="revFather"></span></p>
+        <p><strong>Mobile:</strong> <span id="revMobile"></span></p>
+        <p><strong>DOB / Gender:</strong> <span id="revDobGender"></span></p>
+        <p><strong>Ward:</strong> <span id="revWard"></span></p>
+        <p><strong>Aadhaar Last 4:</strong> <span id="revAadhaar"></span></p>
+        <p class="sm:col-span-2"><strong>Address:</strong> <span id="revAddress"></span></p>
+        <p class="sm:col-span-2"><strong>Purpose / Extra Info:</strong> <span id="revDetails"></span></p>
+        <p class="sm:col-span-2" id="revDocRow"></p>
+      </div>
+
+      <form id="reviewStatusForm" class="space-y-3 text-sm">
+        <div>
+          <label for="revStatusSelect" class="block font-semibold text-slate-700 mb-1">Update Application Status</label>
+          <select id="revStatusSelect" class="w-full border border-slate-300 rounded px-3 py-2 bg-white">
+            <option value="Submitted">Submitted</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Correction Requested">Correction Requested</option>
+            <option value="Approved">Approved (Issues Certificate)</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div>
+          <label for="revRemarksInput" class="block font-semibold text-slate-700 mb-1">Official Remarks / Correction Note</label>
+          <textarea id="revRemarksInput" rows="2" placeholder="Enter verification remarks or reason for correction/rejection..."
+            class="w-full border border-slate-300 rounded px-3 py-2"></textarea>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button type="submit" class="bg-gov-blue text-white px-5 py-2 rounded font-semibold hover:opacity-95">
+            Save Status Update
+          </button>
+          <button type="button" id="quickApproveBtn" class="bg-gov-green text-white px-4 py-2 rounded font-semibold hover:opacity-95">
+            Quick Approve
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

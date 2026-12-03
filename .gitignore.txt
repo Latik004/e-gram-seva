@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Database
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# Uploaded documents
+uploads/*
+
+# Environment variables
+.env
+.env.*
+
+# System files
+.DS_Store
+Thumbs.db

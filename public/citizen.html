@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Portal | E-Gram Seva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gov-blue text-white no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="/" class="w-9 h-9 rounded bg-white text-gov-blue flex items-center justify-center font-bold">EG</a>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">E-Gram Seva &mdash; Citizen Portal</h1>
+          <p class="text-xs text-slate-200" id="citizenSubtitle">Welcome</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 text-sm">
+        <button type="button" id="notifNavBtn" class="bg-gov-blue-dark px-3 py-1.5 rounded border border-slate-500 hover:bg-slate-800">
+          Notifications (<span id="unreadCountBadge">0</span>)
+        </button>
+        <a href="/" class="text-slate-200 hover:text-white px-2 py-1">Public Home</a>
+        <button type="button" id="logoutBtn" class="bg-white text-gov-blue px-3.5 py-1.5 rounded font-semibold hover:bg-slate-100">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6 no-print">
+    <!-- Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Total Applications</p>
+        <p class="text-2xl font-bold text-gov-blue mt-1" id="statTotal">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Approved Certificates</p>
+        <p class="text-2xl font-bold text-gov-green mt-1" id="statApproved">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-xs font-semibold text-slate-500 uppercase">In Progress / Action Needed</p>
+        <p class="text-2xl font-bold text-amber-700 mt-1" id="statPending">0</p>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <button type="button" data-tab="applications" class="citizen-tab-btn px-4 py-2 rounded text-sm font-semibold bg-gov-blue text-white">
+        My Applications
+      </button>
+      <button type="button" data-tab="apply" class="citizen-tab-btn px-4 py-2 rounded text-sm font-semibold bg-white border border-slate-300 text-slate-700">
+        + Apply for a Document
+      </button>
+      <button type="button" data-tab="notifications" class="citizen-tab-btn px-4 py-2 rounded text-sm font-semibold bg-white border border-slate-300 text-slate-700">
+        Notifications
+      </button>
+      <button type="button" data-tab="notices" class="citizen-tab-btn px-4 py-2 rounded text-sm font-semibold bg-white border border-slate-300 text-slate-700">
+        Panchayat Notices
+      </button>
+    </div>
+
+    <!-- Tab 1: My Applications -->
+    <section id="tab-applications" class="citizen-tab-panel space-y-4">
+      <div class="bg-white border border-slate-200 rounded-lg p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-bold text-gov-blue">My Submitted Applications</h2>
+          <div class="flex gap-2">
+            <input type="text" id="citizenSearchInput" placeholder="Search by ID or service..."
+              class="border border-slate-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-gov-blue" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase">
+                <th class="py-3 px-3">Application ID</th>
+                <th class="py-3 px-3">Service</th>
+                <th class="py-3 px-3">Submitted Date</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3">Remarks</th>
+                <th class="py-3 px-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="myApplicationsBody" class="divide-y divide-slate-200">
+              <tr><td colspan="6" class="py-4 text-center text-slate-500">Loading your applications...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Apply for a Document / Service -->
+    <section id="tab-apply" class="citizen-tab-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-lg p-6 max-w-3xl">
+        <h2 class="text-lg font-bold text-gov-blue mb-1">Apply for a Gram Panchayat Document</h2>
+        <p class="text-sm text-slate-600 mb-5">Fill in your details carefully and attach a supporting document (PDF, JPG, or PNG).</p>
+
+        <div id="applyAlert" class="hidden"></div>
+
+        <form id="applyForm" class="space-y-4">
+          <div>
+            <label for="applyServiceId" class="block text-sm font-semibold text-slate-700 mb-1">Select Service *</label>
+            <select id="applyServiceId" required class="w-full border border-slate-300 rounded px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-gov-blue">
+              <option value="">-- Choose a Service --</option>
+            </select>
+            <div id="serviceInfoBox" class="hidden mt-2 p-3 bg-slate-50 border border-slate-200 rounded text-xs text-slate-700 space-y-1"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="applyName" class="block text-sm font-semibold text-slate-700 mb-1">Applicant Full Name *</label>
+              <input type="text" id="applyName" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-gov-blue" />
+            </div>
+            <div>
+              <label for="applyFatherName" class="block text-sm font-semibold text-slate-700 mb-1">Father / Husband Name *</label>
+              <input type="text" id="applyFatherName" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-gov-blue" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="applyDob" class="block text-sm font-semibold text-slate-700 mb-1">Date of Birth</label>
+              <input type="date" id="applyDob" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-gov-blue" />
+            </div>
+            <div>
+              <label for="applyGender" class="block text-sm font-semibold text-slate-700 mb-1">Gender</label>
+              <select id="applyGender" class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white focus:outline-none focus:border-gov-blue">
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="applyMobile" class="block text-sm font-semibold text-slate-700 mb-1">Mobile Number *</label>
+              <input type="tel" id="applyMobile" required maxlength="10" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-gov-blue" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="applyAadhaar4" class="block text-sm font-semibold text-slate-700 mb-1">Aadhaar Last 4 Digits (Optional)</label>
+              <input type="text" id="applyAadhaar4" maxlength="4" placeholder="e.g. 4512"
+                class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-gov-blue" />
+            </div>
+            <div>
+              <label for="applyWard" class="block text-sm font-semibold text-slate-700 mb-1">Ward Number</label>
+              <input type="text" id="applyWard" placeholder="e.g. Ward 3"
+                class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-gov-blue" />
+            </div>
+          </div>
+
+          <div>
+            <label for="applyAddress" class="block text-sm font-semibold text-slate-700 mb-1">Full Village Address *</label>
+            <textarea id="applyAddress" rows="2" required class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-gov-blue"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="applyPurpose" class="block text-sm font-semibold text-slate-700 mb-1">Purpose of Certificate</label>
+              <input type="text" id="applyPurpose" placeholder="e.g. School Admission, Bank, Pension"
+                class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-gov-blue" />
+            </div>
+            <div>
+              <label for="applyExtraInfo" class="block text-sm font-semibold text-slate-700 mb-1">Additional Details (Income / Caste / Birth Place)</label>
+              <input type="text" id="applyExtraInfo" placeholder="Optional details for certificate"
+                class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-gov-blue" />
+            </div>
+          </div>
+
+          <div>
+            <label for="applyDocument" class="block text-sm font-semibold text-slate-700 mb-1">
+              Upload Supporting Document (PDF, JPG, PNG &bull; Max 5 MB)
+            </label>
+            <input type="file" id="applyDocument" accept=".pdf,.jpg,.jpeg,.png"
+              class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-slate-50" />
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="bg-gov-green text-white px-6 py-2.5 rounded text-sm font-semibold hover:opacity-95">
+              Submit Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 3: Notifications -->
+    <section id="tab-notifications" class="citizen-tab-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-lg p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-gov-blue">Application Status Notifications</h2>
+          <button type="button" id="markReadBtn" class="text-xs font-semibold text-gov-blue border border-gov-blue px-3 py-1.5 rounded hover:bg-slate-50">
+            Mark All as Read
+          </button>
+        </div>
+        <div id="notificationsList" class="space-y-3 text-sm">
+          <p class="text-slate-500">Loading notifications...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Panchayat Notices -->
+    <section id="tab-notices" class="citizen-tab-panel hidden">
+      <div class="bg-white border border-slate-200 rounded-lg p-5">
+        <h2 class="text-lg font-bold text-gov-blue mb-4">Gram Panchayat Notices &amp; Upcoming Events</h2>
+        <div id="citizenNoticesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <p class="text-slate-500 text-sm">Loading notices...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Official Certificate Modal -->
+  <div id="certificateModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex justify-between items-center mb-4 no-print">
+        <h3 class="text-lg font-bold text-gov-blue">Official Gram Panchayat Certificate</h3>
+        <div class="flex gap-2">
+          <button type="button" onclick="window.print()" class="bg-gov-green text-white px-4 py-1.5 rounded text-sm font-semibold">
+            Print / Download PDF
+          </button>
+          <button type="button" id="closeCertModalBtn" class="border border-slate-300 px-3 py-1.5 rounded text-sm">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <div id="certificatePrintArea" class="border-2 border-gov-blue p-6 rounded bg-white space-y-4">
+        <div class="text-center border-b-2 border-slate-200 pb-4">
+          <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Government Digital Service &bull; E-Gram Seva</p>
+          <h2 class="text-xl font-bold text-gov-blue mt-1">GRAM PANCHAYAT RAMPUR</h2>
+          <p class="text-sm font-semibold text-gov-green mt-1" id="certServiceTitle">CERTIFICATE</p>
+        </div>
+
+        <div class="flex justify-between text-xs text-slate-600">
+          <span>Certificate No: <strong id="certNumber" class="text-slate-900"></strong></span>
+          <span>Application ID: <strong id="certAppUid" class="text-slate-900"></strong></span>
+        </div>
+
+        <div class="text-sm text-slate-800 space-y-2 py-2 leading-relaxed">
+          <p>
+            This is to certify that <strong id="certApplicantName"></strong>,
+            Son/Daughter/Spouse of <strong id="certFatherName"></strong>,
+            residing at <strong id="certAddress"></strong> (Ward: <strong id="certWard"></strong>),
+            has been verified by the Gram Panchayat Rampur records.
+          </p>
+          <p id="certExtraRow" class="hidden">
+            <strong>Additional Details:</strong> <span id="certExtraInfo"></span>
+          </p>
+          <p>
+            This certificate is issued electronically under E-Gram Seva on <strong id="certApprovedDate"></strong>.
+          </p>
+        </div>
+
+        <div class="flex justify-between items-end pt-6 border-t border-slate-200 text-xs text-slate-600">
+          <div>
+            <p class="font-semibold text-gov-green">Verified Digitally</p>
+            <p>Status: Approved</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-gov-blue">Gram Panchayat Secretary / Sarpanch</p>
+            <p>Gram Panchayat Rampur</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/citizen.js"></script>
+</body>
+</html>
