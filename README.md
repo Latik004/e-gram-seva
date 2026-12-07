@@ -64,3 +64,7 @@ e-gram-seva/
 
 - **Citizen Login:** Mobile `9876543210` / Password `citizen123`
 - **Admin Login:** Email `admin@grampanchayat.gov.in` / Password `admin123`
+
+## Author / Developer
+
+- **Latik Mohariya**
